@@ -12,8 +12,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import onnxruntime as ort
 from flask import Flask, jsonify, render_template, request
-from ultralytics import YOLO
 
 HERE = Path(__file__).resolve().parent
 MODEL_CANDIDATES = [HERE / "BEST_MODEL.pt", HERE / "BEST_MODEL.onnx"]
@@ -34,15 +34,76 @@ NAMES = {0: "Episiotomy Scissors", 1: "Forceps", 2: "Hemostat", 3: "Mayo Scissor
 ICONS = {0: "episiotomy", 1: "forceps", 2: "hemostat", 3: "mayo", 4: "scalpel"}
 COLORS = {0: (56, 232, 255), 1: (255, 92, 138), 2: (77, 163, 255), 3: (255, 176, 64), 4: (167, 139, 250)}  # RGB
 
-print(f"loading model: {MODEL_PATH}")
-model = YOLO(str(MODEL_PATH), task="detect")
+print("loading model")
+session = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
+input_name = session.get_inputs()[0].name
 print(f"imgsz={IMGSZ} conf={DEFAULT_CONF} nms_iou={NMS_IOU}")
-model.predict(np.zeros((IMGSZ, IMGSZ, 3), np.uint8), imgsz=IMGSZ, verbose=False)  # warm-up
+session.run(None, {input_name: np.zeros((1, 3, IMGSZ, IMGSZ), np.float32)})
 print("model ready")
 
 app = Flask(__name__, static_folder="static", template_folder="templates")
 app.config["MAX_CONTENT_LENGTH"] = 40 * 1024 * 1024
 app.config["TEMPLATES_AUTO_RELOAD"] = True
+
+
+def preprocess(img_bgr):
+    h, w = img_bgr.shape[:2]
+    scale = min(IMGSZ / w, IMGSZ / h)
+    nw, nh = round(w * scale), round(h * scale)
+    resized = cv2.resize(img_bgr, (nw, nh), interpolation=cv2.INTER_LINEAR)
+    pad_x, pad_y = (IMGSZ - nw) / 2, (IMGSZ - nh) / 2
+    x0, y0 = round(pad_x - 0.1), round(pad_y - 0.1)
+    x1, y1 = round(pad_x + 0.1), round(pad_y + 0.1)
+    canvas = cv2.copyMakeBorder(resized, y0, y1, x0, x1, cv2.BORDER_CONSTANT, value=(114, 114, 114))
+    tensor = canvas[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
+    return tensor, scale, x0, y0
+
+
+def predict(img_bgr, conf):
+    tensor, scale, pad_x, pad_y = preprocess(img_bgr)
+    output = session.run(None, {input_name: tensor})[0][0]
+    predictions = output.T
+    scores = predictions[:, 4:]
+    classes = scores.argmax(axis=1)
+    confidences = scores[np.arange(len(scores)), classes]
+    keep = confidences >= conf
+    predictions = predictions[keep]
+    classes = classes[keep]
+    confidences = confidences[keep]
+
+    if not len(predictions):
+        return []
+
+    xywh = predictions[:, :4]
+    xyxy = np.empty_like(xywh)
+    xyxy[:, 0] = xywh[:, 0] - xywh[:, 2] / 2
+    xyxy[:, 1] = xywh[:, 1] - xywh[:, 3] / 2
+    xyxy[:, 2] = xywh[:, 0] + xywh[:, 2] / 2
+    xyxy[:, 3] = xywh[:, 1] + xywh[:, 3] / 2
+
+    indices = []
+    for cls in np.unique(classes):
+        class_indices = np.flatnonzero(classes == cls)
+        selected = cv2.dnn.NMSBoxes(
+            xyxy[class_indices].tolist(),
+            confidences[class_indices].tolist(),
+            conf,
+            NMS_IOU,
+        )
+        indices.extend(class_indices[np.asarray(selected).reshape(-1)])
+    indices = sorted(indices, key=lambda i: confidences[i], reverse=True)[:100]
+    boxes = []
+    for i in indices:
+        x1, y1, x2, y2 = xyxy[i]
+        boxes.append((
+            round((x1 - pad_x) / scale),
+            round((y1 - pad_y) / scale),
+            round((x2 - pad_x) / scale),
+            round((y2 - pad_y) / scale),
+            int(classes[i]),
+            float(confidences[i]),
+        ))
+    return boxes
 
 
 def draw(img_bgr, boxes):
@@ -79,16 +140,10 @@ def count():
     annotate = request.form.get("annotate", "1") == "1"
 
     t0 = time.time()
-    r = model.predict(img, imgsz=IMGSZ, conf=conf, iou=NMS_IOU, max_det=100, verbose=False)[0]
+    boxes = predict(img, conf)
     ms = (time.time() - t0) * 1000
 
-    boxes = []
-    if len(r.boxes):
-        xyxy = r.boxes.xyxy.cpu().numpy().astype(int)
-        cls = r.boxes.cls.cpu().numpy().astype(int)
-        cfs = r.boxes.conf.cpu().numpy()
-        order = np.argsort(xyxy[:, 0])  # number tools left -> right
-        boxes = [(*xyxy[i], int(cls[i]), float(cfs[i])) for i in order]
+    boxes.sort(key=lambda b: b[0])  # number tools left -> right
     counts = {c: 0 for c in NAMES}
     for b in boxes:
         counts[b[4]] += 1
