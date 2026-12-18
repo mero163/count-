@@ -1,0 +1,10 @@
+{
+  "best_model": "yolov8s_960_own2",
+  "imgsz": 960,
+  "conf": 0.6,
+  "nms_iou": 0.6,
+  "classes": ["Episiotomy Scissors", "Forceps", "Hemostat", "Mayo Scissors", "Scalpel"],
+  "valid": {"exact_count": 0.869, "mAP50_95": 0.933},
+  "test_new": {"mAP50": 0.994, "mAP50_95": 0.943, "exact_count": 0.942, "exact_count_CI95": "90%-98%"},
+  "source": "Kaggle FINAL2 notebook on dataset v4 (notebookc28b1e4e0e.ipynb)"
+}
