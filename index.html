@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SurgiGard · AI Surgical Instrument Counting</title>
+<link rel="preload" as="image" href="static/hero_poster.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@300;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020817; --bg2:#051029; --bg3:#071735;
+  --blue:#2f8bff; --blue2:#4aa6ff; --cyan:#3fe6ff; --ink:#eef5ff; --mut:#93a8c9; --dim:#61779b;
+  --line:rgba(90,160,255,.22); --glass:rgba(12,30,72,.38);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1240px,90vw);margin:0 auto}
+.kicker{display:inline-flex;align-items:center;gap:14px;color:var(--cyan);font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase}
+.kicker::before{content:"";width:42px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan))}
+h2{font-family:Sora,Inter,sans-serif;font-weight:600;font-size:clamp(34px,4.4vw,64px);line-height:1.05;letter-spacing:-1.5px;margin-top:18px}
+h2 em{font-style:normal;background:linear-gradient(90deg,#69c3ff,#2f8bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:clamp(16px,1.25vw,19px);line-height:1.65;max-width:620px;margin-top:20px}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}
+
+/* ---------- NAV (only after the hero) ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px 5vw;
+  background:rgba(2,8,23,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(90,160,255,.12);
+  transform:translateY(-100%);transition:transform .6s var(--ease)}
+.nav.show{transform:none}
+.nav .logo{display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-weight:600;font-size:20px}
+.nav .logo svg{width:30px;height:34px}
+.nav .logo b{color:var(--blue2);font-weight:600}
+.nav nav{display:flex;gap:4px}
+.nav nav a{padding:9px 18px;border-radius:999px;font-size:14.5px;color:#c4d3ea;transition:background .25s,color .25s}
+.nav nav a:hover,.nav nav a.active{color:#fff;background:rgba(47,139,255,.16)}
+.nav .go{padding:10px 20px;border-radius:999px;font-size:14px;font-weight:600;background:linear-gradient(180deg,#3f9dff,#1c6fe6);box-shadow:0 0 22px rgba(47,139,255,.5)}
+
+/* ---------- 1. HERO ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:grid;place-items:center;isolation:isolate}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;transform:scale(1.04);animation:slowzoom 18s ease-in-out infinite alternate}
+@keyframes slowzoom{to{transform:scale(1.12)}}
+.hero .shade{position:absolute;inset:0;z-index:-2;background:
+  radial-gradient(70% 60% at 50% 50%,rgba(2,8,23,0),rgba(2,8,23,.18) 70%,rgba(2,8,23,.45) 100%),
+  linear-gradient(180deg,rgba(4,16,48,.12),rgba(2,8,23,0) 35%,rgba(2,8,23,0) 75%,var(--bg) 100%)}
+.hero .seam{position:absolute;inset:0;z-index:-1;background:var(--bg);opacity:0;transition:opacity .35s;pointer-events:none}
+.hero .seam.on{opacity:.4}
+.mark{text-align:center;display:flex;flex-direction:column;align-items:center}
+.mark svg{width:clamp(78px,8vw,128px);filter:drop-shadow(0 0 28px rgba(60,160,255,.8));opacity:0;animation:shieldIn 1.6s .2s var(--ease) forwards}
+@keyframes shieldIn{from{opacity:0;transform:translateY(20px) scale(.85)}to{opacity:1;transform:none}}
+.mark svg .pulse{stroke-dasharray:120;stroke-dashoffset:120;animation:pulse 1.6s 1s var(--ease) forwards, beat 3.2s 2.8s ease-in-out infinite}
+@keyframes pulse{to{stroke-dashoffset:0}}
+@keyframes beat{0%,100%{opacity:1}50%{opacity:.55}}
+.mark h1{margin-top:clamp(18px,2.4vw,34px);font-family:Sora,Inter,sans-serif;font-weight:700;font-size:clamp(64px,12.5vw,220px);line-height:.9;letter-spacing:clamp(-6px,-.35vw,-2px);
+  opacity:0;filter:blur(18px);animation:titleIn 2s .55s var(--ease) forwards}
+@keyframes titleIn{from{opacity:0;filter:blur(18px)}to{opacity:1;filter:blur(0)}}
+.mark h1 b{font-weight:700;background:linear-gradient(180deg,#7fd0ff 0%,#2f8bff 62%,#1a63d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mark .rule{width:0;height:1px;margin-top:28px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:rule 1.6s 1.7s var(--ease) forwards}
+@keyframes rule{to{width:min(420px,60vw)}}
+.scrollcue{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;color:#b9c9e3;font-size:11px;letter-spacing:4px;text-transform:uppercase;opacity:0;animation:fadeIn 1s 2.6s forwards}
+.scrollcue i{width:1px;height:54px;background:rgba(185,201,227,.15);position:relative;overflow:hidden}
+.scrollcue i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:drop 2s infinite}
+@keyframes drop{to{top:100%}}
+@keyframes fadeIn{to{opacity:1}}
+
+/* ---------- 2. LIVE DEMO ---------- */
+section{position:relative}
+.demo{padding:140px 0 120px;background:radial-gradient(70% 50% at 50% 0%,rgba(30,90,200,.18),transparent 70%),var(--bg)}
+.demo-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.sources{display:flex;gap:8px;padding:6px;border-radius:999px;border:1px solid var(--line);background:rgba(8,22,56,.55);backdrop-filter:blur(10px)}
+.sources button{display:flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-size:14.5px;font-weight:500;color:#c8d6ee;transition:all .25s}
+.sources button:hover{color:#fff;background:rgba(47,139,255,.14)}
+.sources button.on{color:#fff;background:linear-gradient(180deg,#3f9dff,#1c6fe6);box-shadow:0 0 20px rgba(47,139,255,.55)}
+.sources svg{font-size:17px}
+.experience{margin-top:50px;border-radius:30px;padding:1px;background:linear-gradient(160deg,rgba(110,190,255,.55),rgba(47,139,255,.08) 40%,rgba(63,230,255,.35));box-shadow:0 40px 120px rgba(0,20,80,.6),0 0 60px rgba(47,139,255,.15);transition:box-shadow .3s}
+.exp-inner{border-radius:29px;overflow:hidden;background:var(--bg2)}
+.stage{position:relative;aspect-ratio:16/9;background:#01050f;overflow:hidden}
+.stage > img,.stage > video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage [hidden]{display:none}
+.stage .scan{position:absolute;left:0;right:0;height:120px;top:-120px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(63,230,255,.10) 70%,rgba(63,230,255,.55) 99%,transparent);opacity:0}
+.stage.scanning .scan{opacity:1;animation:scan 1.6s var(--ease) forwards}
+@keyframes scan{to{top:100%}}
+.hud{position:absolute;inset:18px 18px auto 18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:3}
+.tag{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;background:rgba(1,6,18,.7);backdrop-filter:blur(8px);font-size:12.5px;font-weight:600;letter-spacing:.6px}
+.tag i{width:8px;height:8px;border-radius:50%;background:#7184a5}
+.tag.live i{background:#ff3b55;box-shadow:0 0 10px #ff3b55;animation:blink 1.2s infinite}
+.tag.ok i{background:#3ef08a;box-shadow:0 0 10px #3ef08a}
+@keyframes blink{50%{opacity:.3}}
+.hud .right{display:flex;gap:8px;pointer-events:auto}
+.hud .right button{width:38px;height:38px;border-radius:10px;background:rgba(1,6,18,.7);display:grid;place-items:center;font-size:17px;transition:background .2s}
+.hud .right button:hover{background:rgba(47,139,255,.45)}
+.hud .right button[hidden]{display:none}
+.caption{position:absolute;left:18px;right:18px;bottom:16px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.caption span{padding:8px 13px;border-radius:10px;background:rgba(1,6,18,.7);backdrop-filter:blur(8px);font-size:12.5px;color:#c6d4ea}
+.caption .nav-s{display:flex;gap:8px;pointer-events:auto}
+.caption .nav-s button{width:38px;height:38px;border-radius:50%;background:rgba(1,6,18,.7);display:grid;place-items:center;font-size:16px;transition:background .2s}
+.caption .nav-s button:hover{background:rgba(47,139,255,.45)}
+.dropping .experience{box-shadow:0 0 0 2px var(--cyan),0 0 60px rgba(63,230,255,.5)}
+
+.results{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.35fr);border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(14,36,86,.45),rgba(6,16,40,.6));backdrop-filter:blur(14px)}
+.cls{position:relative;padding:24px 22px;border-right:1px solid rgba(90,160,255,.12);transition:background .4s}
+.cls::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--c);opacity:.25;transition:opacity .4s,box-shadow .4s}
+.cls.hit{background:linear-gradient(180deg,rgba(47,139,255,.12),transparent)}
+.cls.hit::before{opacity:1;box-shadow:0 0 14px var(--c)}
+.cls .tool{height:30px;width:58px;color:var(--c);opacity:.9}
+.cls .tool svg{width:100%;height:100%;stroke-width:1.5}
+.cls .nm{margin-top:12px;font-size:13.5px;color:var(--mut);line-height:1.3;min-height:2.6em}
+.cls .num{margin-top:6px;font-family:Sora,sans-serif;font-size:clamp(30px,2.8vw,42px);font-weight:600;font-variant-numeric:tabular-nums}
+.total{padding:24px 28px;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(120% 140% at 100% 0%,rgba(63,230,255,.14),transparent 60%)}
+.total .lbl{font-size:12.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--cyan)}
+.total .big{font-family:Sora,sans-serif;font-size:clamp(56px,5.4vw,84px);font-weight:700;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff,#8fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(63,230,255,.45))}
+.total .sub{font-size:13px;color:var(--dim);margin-top:8px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:16px 26px;border-top:1px solid rgba(90,160,255,.12);font-size:13px;color:var(--dim)}
+.foot label{display:flex;align-items:center;gap:12px}
+.foot input{width:180px;accent-color:var(--blue2)}
+.foot .err{color:#ff8a9a}
+
+/* ---------- 3. HOW IT WORKS ---------- */
+.how{padding:150px 0 120px;background:linear-gradient(180deg,var(--bg),var(--bg2) 50%,var(--bg))}
+.steps{position:relative;margin-top:90px}
+.spine{position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%);background:rgba(90,160,255,.12)}
+.spine i{position:absolute;left:0;top:0;width:100%;height:calc(var(--p,0)*100%);background:linear-gradient(var(--blue),var(--cyan));box-shadow:0 0 14px var(--cyan)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9vw;align-items:center;margin-bottom:150px;position:relative}
+.step:last-child{margin-bottom:0}
+.step:nth-child(odd) .vis{order:2}
+.step .dot{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:var(--bg);border:2px solid rgba(90,160,255,.4);transition:all .6s}
+.step.in .dot{border-color:var(--cyan);box-shadow:0 0 0 6px rgba(63,230,255,.12),0 0 20px var(--cyan);background:var(--cyan)}
+.step .n{font-family:Sora,sans-serif;font-size:88px;font-weight:700;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(110,180,255,.45)}
+.step h3{font-family:Sora,sans-serif;font-weight:600;font-size:clamp(26px,2.4vw,36px);letter-spacing:-.5px;margin-top:10px}
+.step p{color:var(--mut);font-size:17px;line-height:1.65;margin-top:14px;max-width:460px}
+.vis{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,10,40,.7);border:1px solid var(--line);background:#01050f}
+.frame{position:relative}
+.frame img{width:100%;height:auto}
+.frame svg.ov{position:absolute;inset:0;width:100%;height:100%}
+.vis .scan{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,rgba(63,230,255,.12) 80%,rgba(63,230,255,.6));pointer-events:none;opacity:0}
+.step.in .vis .scan.go{opacity:1;animation:scanloop 3.2s ease-in-out infinite}
+@keyframes scanloop{0%{top:-30%}70%,100%{top:100%}}
+.bx rect.st{fill:none;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s var(--ease),opacity .4s}
+.bx rect.fill{opacity:0;transition:opacity .4s}
+.bx rect.lb,.bx text{opacity:0;transition:opacity .5s}
+.drawn .bx rect.st{stroke-dashoffset:0}
+.drawn .bx text,.drawn .bx rect.lb{opacity:1}
+.drawn .bx.dim rect,.drawn .bx.dim text{opacity:.12}
+.bx.focus rect.fill{opacity:.2}
+.finder{position:absolute;inset:7%;pointer-events:none;transition:inset 1.5s ease-in-out}
+.finder b{position:absolute;width:36px;height:36px;border:2px solid #fff;opacity:.85}
+.finder b:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.finder b:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.finder b:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.finder b:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.step.in .finder{animation:focus 3s ease-in-out infinite}
+@keyframes focus{0%,100%{inset:7%}50%{inset:10%}}
+.rec{position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:1px;padding:6px 10px;border-radius:8px;background:rgba(1,6,18,.65)}
+.rec i{width:8px;height:8px;border-radius:50%;background:#ff3b55;animation:blink 1.2s infinite}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.step.in .flash{animation:flash 4s 1s infinite}
+@keyframes flash{0%,92%,100%{opacity:0}94%{opacity:.35}}
+.reticle{position:absolute;left:40%;top:40%;width:10%;height:10%;border:2px solid var(--cyan);border-radius:6px;box-shadow:0 0 0 9999px rgba(1,5,15,.45),0 0 18px var(--cyan);transition:all .8s var(--ease);pointer-events:none;opacity:0}
+.step.in .reticle{opacity:1}
+.reticle span{position:absolute;left:-2px;bottom:calc(100% + 6px);white-space:nowrap;padding:4px 9px;border-radius:6px;background:var(--cyan);color:#021027;font-size:12.5px;font-weight:700}
+.board{padding:30px;background:radial-gradient(90% 80% at 80% 0%,rgba(47,139,255,.18),transparent 60%),var(--bg2)}
+.board .row{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid rgba(90,160,255,.12)}
+.board .row .tool{width:54px;height:28px;color:var(--c);flex:none}
+.board .row .tool svg{width:100%;height:100%;stroke-width:1.5}
+.board .row span{flex:1;color:#c9d6ec;font-size:15.5px}
+.board .row b{font-family:Sora,sans-serif;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+.board .row .bar{flex:1.2;height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.board .row .bar i{display:block;height:100%;width:0;background:var(--c);box-shadow:0 0 10px var(--c);transition:width 1.4s var(--ease)}
+.board .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:20px}
+.board .tot span{color:var(--cyan);letter-spacing:2.5px;text-transform:uppercase;font-size:12.5px}
+.board .tot b{font-family:Sora,sans-serif;font-size:60px;font-weight:700;background:linear-gradient(180deg,#fff,#8fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.board .src{margin-top:6px;font-size:12px;color:var(--dim)}
+
+/* ---------- 4. FEATURES ---------- */
+.features{padding:150px 0;overflow:hidden;background:radial-gradient(60% 60% at 0% 50%,rgba(30,90,200,.16),transparent 70%),var(--bg)}
+.feat-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:6vw;align-items:center;margin-top:70px}
+.showcase{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 100px rgba(0,10,40,.7)}
+.showcase .grid-fx{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(63,230,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(63,230,255,.06) 1px,transparent 1px);background-size:40px 40px}
+.showcase .scan{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(180deg,transparent,rgba(63,230,255,.10) 80%,rgba(63,230,255,.5));animation:scanloop 4s ease-in-out infinite;pointer-events:none}
+.showcase .cap{position:absolute;left:16px;bottom:14px;padding:7px 12px;border-radius:9px;background:rgba(1,6,18,.72);font-size:12px;color:#c6d4ea}
+.flist{display:flex;flex-direction:column}
+.fitem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;padding:26px 0;border-bottom:1px solid rgba(90,160,255,.13);transition:padding .4s var(--ease)}
+.fitem:first-child{border-top:1px solid rgba(90,160,255,.13)}
+.fitem:hover{padding-left:12px}
+.fitem .fi{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:var(--cyan);border:1px solid rgba(63,230,255,.35);background:radial-gradient(circle,rgba(47,139,255,.25),transparent 70%);transition:box-shadow .4s,transform .4s}
+.fitem:hover .fi{box-shadow:0 0 26px rgba(63,230,255,.55);transform:rotate(-8deg) scale(1.06)}
+.fitem h4{font-family:Sora,sans-serif;font-weight:600;font-size:21px}
+.fitem p{color:var(--mut);font-size:15.5px;line-height:1.6;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;border:1px solid rgba(90,160,255,.25);font-size:13px;color:#cbd8ee;transition:all .25s}
+.chips button i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.chips button:hover,.chips button.on{border-color:var(--c);background:rgba(47,139,255,.12);color:#fff}
+
+/* ---------- 5. ABOUT ---------- */
+.about{position:relative;padding:0 0 140px;background:var(--bg)}
+.about-hero{position:relative;height:min(78vh,760px);min-height:460px;overflow:hidden}
+.about-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.15 - var(--ap,0)*.15))}
+.about-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,8,23,.92) 0%,rgba(2,8,23,.6) 45%,rgba(2,8,23,.15) 100%),linear-gradient(180deg,var(--bg) 0%,transparent 22%,transparent 70%,var(--bg) 100%)}
+.about-hero .wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center}
+.about-hero h2{max-width:720px}
+.ps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;margin-top:-40px;position:relative;z-index:3}
+.ps .col{padding:36px 0;border-top:1px solid rgba(90,160,255,.2)}
+.ps h3{font-family:Sora,sans-serif;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--cyan);font-weight:600}
+.ps p{font-size:clamp(17px,1.35vw,20px);line-height:1.65;color:#cfdcf0;margin-top:16px}
+.ps p strong{color:#fff;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:70px;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--glass);backdrop-filter:blur(12px)}
+.metric{padding:32px 28px;border-right:1px solid rgba(90,160,255,.12)}
+.metric:last-child{border-right:0}
+.metric b{display:block;font-family:Sora,sans-serif;font-size:clamp(34px,3.4vw,52px);font-weight:600;background:linear-gradient(180deg,#fff,#7fcbff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.metric span{display:block;margin-top:10px;color:var(--mut);font-size:14px;line-height:1.5}
+.note{margin-top:18px;font-size:13px;color:var(--dim);line-height:1.6;max-width:900px}
+footer{padding:40px 5vw;border-top:1px solid rgba(90,160,255,.12);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:var(--dim);font-size:13.5px}
+footer .logo{display:flex;align-items:center;gap:10px;font-family:Sora,sans-serif;font-size:18px;color:#fff}
+footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-weight:600}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1100px){
+  .results{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .total{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;border-top:1px solid rgba(90,160,255,.12)}
+  .feat-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .nav nav{display:none}
+  .spine,.step .dot{display:none}
+  .step{grid-template-columns:minmax(0,1fr);gap:34px;margin-bottom:100px}
+  .step:nth-child(odd) .vis{order:0}
+  .results{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cls{border-bottom:1px solid rgba(90,160,255,.12)}
+  .ps{grid-template-columns:minmax(0,1fr);gap:0;margin-top:0}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid rgba(90,160,255,.12)}
+}
+@media (max-width:560px){
+  .sources{width:100%;justify-content:space-between}.sources button{padding:10px 12px;font-size:13px}
+  .stage{aspect-ratio:4/3.4}
+  .results{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cls{padding:18px 16px}
+  .step .n{font-size:64px}
+  .caption span{display:none}
+}
+.static .reveal{opacity:1;transform:none}.static .hero{height:941px;min-height:0}.static .mark svg,.static .mark h1,.static .scrollcue{animation-duration:.01s;animation-delay:0s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mark svg,.mark h1,.scrollcue{opacity:1;filter:none}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#1f6fe0"/></linearGradient></defs>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 15.5-5-5-9 9"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 4.5v15M17 4.5v15M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2l1.5-2h7l1.5 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+  <symbol id="logo" viewBox="0 0 64 72"><path d="M32 4 7 13v19c0 17 10.6 29.6 25 35 14.4-5.4 25-18 25-35V13z" fill="none" stroke="url(#sg)" stroke-width="5"/><path d="M12 36h11l4-9 6 17 5-12 3 4h11" fill="none" stroke="#eaf6ff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="t-episiotomy" viewBox="0 0 64 40"><circle cx="9" cy="12" r="6"/><circle cx="9" cy="28" r="6"/><path d="M14 15.5 34 21l12-3 13-9M14 24.5 34 19l12 4 13 7"/></symbol>
+  <symbol id="t-mayo" viewBox="0 0 64 40"><circle cx="9" cy="12" r="6"/><circle cx="9" cy="28" r="6"/><path d="M14.5 15 35 20.5 60 16M14.5 25 35 19.5 60 24"/></symbol>
+  <symbol id="t-forceps" viewBox="0 0 64 40"><path d="M5 18c10-1 30-4 55-8M5 22c10 1 30 4 55 8M5 18v4"/><path d="M22 16.3l8-1.2M22 23.7l8 1.2" stroke-width="2.4"/></symbol>
+  <symbol id="t-hemostat" viewBox="0 0 64 40"><circle cx="9" cy="11" r="5.5"/><circle cx="9" cy="29" r="5.5"/><path d="M14 14 30 20l30-1M14 26l16-6"/><path d="M44 19.4h14" stroke-width="2.6"/></symbol>
+  <symbol id="t-scalpel" viewBox="0 0 64 40"><path d="M4 22.5h28l2-3.5H4z"/><path d="M34 19c8-6 18-7 26-4-6 5-15 7.5-26 7.5"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top"><svg viewBox="0 0 64 72"><use href="#logo"/></svg><span>Surgi<b>Gard</b></span></a>
+  <nav><a href="#demo">Live Demo</a><a href="#how">How It Works</a><a href="#features">Features</a><a href="#about">About</a></nav>
+  <a class="go" href="#demo">Try it</a>
+</header>
+
+<!-- 1. HERO: the video and the name, nothing else -->
+<section class="hero" id="top">
+  <video id="heroVid" autoplay muted loop playsinline preload="auto" poster="static/hero_poster.jpg" aria-hidden="true">
+    <source src="static/hero.mp4" type="video/mp4">
+  </video>
+  <div class="shade"></div><div class="seam" id="seam"></div>
+  <div class="mark">
+    <svg viewBox="0 0 64 72" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M32 4 7 13v19c0 17 10.6 29.6 25 35 14.4-5.4 25-18 25-35V13z" stroke="url(#sg)" stroke-width="4.5"/>
+      <path d="M32 14 16 20v12c0 11 6.6 19.4 16 23.2 9.4-3.8 16-12.2 16-23.2V20z" fill="rgba(47,139,255,.16)" stroke="rgba(127,208,255,.45)" stroke-width="1.2"/>
+      <path class="pulse" d="M12 36h11l4-9 6 17 5-12 3 4h11" stroke="#eaf6ff" stroke-width="3.2"/>
+    </svg>
+    <h1>Surgi<b>Gard</b></h1>
+    <div class="rule"></div>
+  </div>
+  <a class="scrollcue" href="#demo"><span>Scroll</span><i></i></a>
+</section>
+
+<!-- 2. LIVE DETECTION -->
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="demo-head">
+      <div class="reveal">
+        <div class="kicker">Live Detection</div>
+        <h2>See the tray<br>the way <em>SurgiGard</em> sees it</h2>
+      </div>
+      <div class="sources reveal d1">
+        <button data-src="sample" class="on"><svg class="ic"><use href="#i-spark"/></svg>Samples</button>
+        <button data-src="image"><svg class="ic"><use href="#i-image"/></svg>Photo</button>
+        <button data-src="video"><svg class="ic"><use href="#i-film"/></svg>Video</button>
+        <button data-src="camera"><svg class="ic"><use href="#i-cam"/></svg>Camera</button>
+      </div>
+    </div>
+
+    <div class="experience reveal d2" id="experience">
+      <div class="exp-inner">
+        <div class="stage" id="stage">
+          <img id="shot" alt="Instrument tray analysed by SurgiGard">
+          <video id="feed" muted playsinline hidden></video>
+          <canvas id="ov"></canvas>
+          <div class="scan"></div>
+          <div class="hud">
+            <div class="tag" id="tag"><i></i><span>SAMPLE</span></div>
+            <div class="right">
+              <button id="playBtn" title="Pause / play" hidden><svg class="ic"><use href="#i-pause"/></svg></button>
+              <button id="fsBtn" title="Fullscreen"><svg class="ic"><use href="#i-expand"/></svg></button>
+            </div>
+          </div>
+          <div class="caption">
+            <span id="cap">Real model output on a held-out test photo</span>
+            <div class="nav-s" id="sampleNav">
+              <button id="prevS" aria-label="Previous sample"><svg class="ic"><use href="#i-left"/></svg></button>
+              <button id="nextS" aria-label="Next sample"><svg class="ic"><use href="#i-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="results">
+          
+          <div class="cls" data-id="0" style="--c:rgb(56,232,255)">
+            <div class="tool"><svg class="ic"><use href="#t-episiotomy"/></svg></div>
+            <div class="nm">Episiotomy Scissors</div>
+            <div class="num" data-v="-1">–</div>
+          </div>
+          
+          <div class="cls" data-id="1" style="--c:rgb(255,92,138)">
+            <div class="tool"><svg class="ic"><use href="#t-forceps"/></svg></div>
+            <div class="nm">Forceps</div>
+            <div class="num" data-v="-1">–</div>
+          </div>
+          
+          <div class="cls" data-id="2" style="--c:rgb(77,163,255)">
+            <div class="tool"><svg class="ic"><use href="#t-hemostat"/></svg></div>
+            <div class="nm">Hemostat</div>
+            <div class="num" data-v="-1">–</div>
+          </div>
+          
+          <div class="cls" data-id="3" style="--c:rgb(255,176,64)">
+            <div class="tool"><svg class="ic"><use href="#t-mayo"/></svg></div>
+            <div class="nm">Mayo Scissors</div>
+            <div class="num" data-v="-1">–</div>
+          </div>
+          
+          <div class="cls" data-id="4" style="--c:rgb(167,139,250)">
+            <div class="tool"><svg class="ic"><use href="#t-scalpel"/></svg></div>
+            <div class="nm">Scalpel</div>
+            <div class="num" data-v="-1">–</div>
+          </div>
+          
+          <div class="total"><div><div class="lbl">Total instruments</div><div class="sub" id="status">Waiting for input</div></div><div class="big" id="total" data-v="-1">–</div></div>
+        </div>
+        <div class="foot">
+          <label>Confidence <input type="range" id="conf" min="0.10" max="0.90" step="0.05" value="0.60"> <b id="confV">0.60</b></label>
+          <span id="meta">YOLOv8s · 960 px · runs in your browser · drop a photo or video anywhere on this section</span>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="fileImg" accept="image/*" hidden>
+    <input type="file" id="fileVid" accept="video/*" hidden>
+  </div>
+</section>
+
+<!-- 3. HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center;display:flex;flex-direction:column;align-items:center">
+      <div class="kicker">How It Works</div>
+      <h2>From camera to count<br>in <em>four steps</em></h2>
+    </div>
+    <div class="steps" id="steps">
+      <div class="spine"><i></i></div>
+
+      <div class="step">
+        <div class="vis reveal"><div class="frame" data-sample="2">
+          <img alt="Overhead photo of the instrument tray">
+          <div class="finder"><b></b><b></b><b></b><b></b></div>
+          <div class="rec"><i></i>CAPTURE</div><div class="flash"></div>
+        </div></div>
+        <div class="txt reveal d1"><div class="n">01</div><h3>Image / Video Capture</h3>
+          <p>An overhead camera looks down at the instrument tray. SurgiGard accepts a single photo, a recorded video or a live camera stream, straight from the browser.</p></div>
+        <span class="dot"></span>
+      </div>
+
+      <div class="step">
+        <div class="vis reveal"><div class="frame boxes" data-sample="1">
+          <img alt="Tray with AI detection boxes">
+          <svg class="ov"></svg><div class="scan go"></div>
+        </div></div>
+        <div class="txt reveal d1"><div class="n">02</div><h3>AI Instrument Detection</h3>
+          <p>A YOLOv8s neural network scans the frame at 960&nbsp;px, draws a box around every instrument and classifies each one into one of five types, even when they overlap.</p></div>
+        <span class="dot"></span>
+      </div>
+
+      <div class="step">
+        <div class="vis reveal"><div class="frame boxes track" data-sample="0">
+          <img alt="Each instrument numbered on the tray">
+          <svg class="ov"></svg><div class="reticle"><span></span></div>
+        </div></div>
+        <div class="txt reveal d1"><div class="n">03</div><h3>Instrument Tracking</h3>
+          <p>Every instrument gets its own box and number. On video or a live camera, each new frame is re-analysed, so the boxes follow the tray as instruments are added or removed.</p></div>
+        <span class="dot"></span>
+      </div>
+
+      <div class="step">
+        <div class="vis reveal"><div class="board" data-sample="0" id="board"></div></div>
+        <div class="txt reveal d1"><div class="n">04</div><h3>Automatic Counting</h3>
+          <p>Detections are tallied per instrument type and in total, instantly, so the team can compare the tray with the expected set before closing.</p></div>
+        <span class="dot"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. FEATURES -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="reveal"><div class="kicker">Features</div>
+      <h2>Built for a <em>crowded tray</em></h2></div>
+    <div class="feat-grid">
+      <div class="showcase reveal"><div class="frame boxes" data-sample="0" id="showcase">
+        <img alt="Full instrument tray with detections"><svg class="ov"></svg>
+        <div class="grid-fx"></div><div class="scan"></div>
+        <div class="cap">Hover an instrument type to highlight it</div>
+      </div></div>
+      <div class="flist">
+        <div class="fitem reveal"><div class="fi"><svg class="ic"><use href="#i-layers"/></svg></div><div><h4>Five instrument types, counted separately</h4>
+          <p>Not just a total: a swapped or missing instrument shows up in its own counter.</p>
+          <div class="chips" id="chips"><button data-id="0" style="--c:rgb(56,232,255)"><i></i>Episiotomy Scissors</button><button data-id="1" style="--c:rgb(255,92,138)"><i></i>Forceps</button><button data-id="2" style="--c:rgb(77,163,255)"><i></i>Hemostat</button><button data-id="3" style="--c:rgb(255,176,64)"><i></i>Mayo Scissors</button><button data-id="4" style="--c:rgb(167,139,250)"><i></i>Scalpel</button></div></div></div>
+        <div class="fitem reveal d1"><div class="fi"><svg class="ic"><use href="#i-target"/></svg></div><div><h4>Handles overlap and clutter</h4>
+          <p>Trained on real tray photos with instruments stacked and crossed, plus thousands of instrument images.</p></div></div>
+        <div class="fitem reveal d2"><div class="fi"><svg class="ic"><use href="#i-bolt"/></svg></div><div><h4>Photo, video or live camera</h4>
+          <p>The same model runs on all three. Boxes and counts update as each frame is analysed.</p></div></div>
+        <div class="fitem reveal d3"><div class="fi"><svg class="ic"><use href="#i-lock"/></svg></div><div><h4>Runs locally</h4>
+          <p>Images are analysed on your own device. Your photos are never uploaded or stored.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. ABOUT -->
+<section class="about" id="about">
+  <div class="about-hero" id="aboutHero">
+    <img src="static/or_room.png" alt="Operating room with instruments laid out on a sterile drape" loading="lazy">
+    <div class="wrap reveal"><div class="kicker">About</div>
+      <h2>No instrument should be <em>left behind</em></h2>
+      <p class="lead">Every operation ends with a count. SurgiGard gives that count a second pair of eyes.</p></div>
+  </div>
+  <div class="wrap">
+    <div class="ps">
+      <div class="col reveal"><h3>The problem</h3>
+        <p>Instruments are counted <strong>by hand</strong>, under time pressure, at the end of long procedures. A tray of crossed, overlapping instruments is easy to miscount, and an instrument left inside a patient is a serious, preventable error.</p></div>
+      <div class="col reveal d1"><h3>The solution</h3>
+        <p>SurgiGard watches the tray through an overhead camera and <strong>counts each instrument type automatically</strong>. The staff count stays in charge; SurgiGard flags a mismatch before the patient is closed.</p></div>
+    </div>
+    <div class="metrics reveal">
+      <div class="metric"><b>94.2%</b><span>Exact count on held-out test photos (95% CI 90%-98%)</span></div>
+      <div class="metric"><b>86.9%</b><span>Exact count on the validation photos</span></div>
+      <div class="metric"><b>0.943</b><span>Detection quality (mAP50-95) on test</span></div>
+      <div class="metric"><b>5</b><span>Instrument types recognised</span></div>
+    </div>
+    <p class="note reveal">"Exact count" means every instrument type in the photo was counted correctly. Test and validation photos are our own tray photos that the model never saw during training. Sample images on this page are real model outputs on test photos.</p>
+  </div>
+</section>
+
+<footer>
+  <a class="logo" href="#top"><svg viewBox="0 0 64 72"><use href="#logo"/></svg><span>Surgi<b>Gard</b></span></a>
+  <span>AI surgical instrument counting · runs locally · YOLOv8s @ 960 px</span>
+</footer>
+
+<script>window.SG_CFG = {"imgsz": 960, "nms_iou": 0.6, "conf": 0.6, "model": "BEST_MODEL.onnx"};</script>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.all.min.js"></script>
+<script id="classes" type="application/json">[{"color": "rgb(56,232,255)", "icon": "episiotomy", "id": 0, "name": "Episiotomy Scissors"}, {"color": "rgb(255,92,138)", "icon": "forceps", "id": 1, "name": "Forceps"}, {"color": "rgb(77,163,255)", "icon": "hemostat", "id": 2, "name": "Hemostat"}, {"color": "rgb(255,176,64)", "icon": "mayo", "id": 3, "name": "Mayo Scissors"}, {"color": "rgb(167,139,250)", "icon": "scalpel", "id": 4, "name": "Scalpel"}]</script>
+<script src="static/js/infer.js"></script>
+<script>
+(async () => {
+  if (location.search.includes('static')) document.documentElement.classList.add('static');
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const CLASSES = JSON.parse($('#classes').textContent);
+  const COLOR = Object.fromEntries(CLASSES.map(c => [c.id, c.color]));
+  const NAME = Object.fromEntries(CLASSES.map(c => [c.id, c.name]));
+
+  /* reveal + nav highlight (set up first so nothing stays hidden) */
+  const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }), { threshold: .15 });
+  $$('.reveal').forEach(el => rv.observe(el));
+  const links = $$('.nav nav a');
+  const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id)); }), { threshold: .3 });
+  ['demo', 'how', 'features', 'about'].forEach(id => sio.observe(document.getElementById(id)));
+
+  /* hero video: soften the loop seam, pause off-screen, show nav after hero */
+  const hv = $('#heroVid'), seam = $('#seam'); let heroOn = true;
+  const seamTick = () => { if (heroOn) { const d = hv.duration || 0, t = hv.currentTime; seam.classList.toggle('on', d > 0 && (t < .25 || d - t < .3)); } requestAnimationFrame(seamTick); };
+  requestAnimationFrame(seamTick);
+  new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; heroOn ? hv.play().catch(() => {}) : hv.pause(); $('#nav').classList.toggle('show', !e.isIntersecting); }, { threshold: .15 }).observe($('#top'));
+
+  let SAMPLES = [];
+  try { SAMPLES = await (await fetch('static/demo/demo.json')).json(); } catch (e) {}
+  SAMPLES.forEach(s => s.boxes.forEach(b => { b.name = b.name || NAME[b.cls]; }));
+  const order = SAMPLES.map((s, i) => i).sort((a, b) => SAMPLES[b].total - SAMPLES[a].total);  // fullest tray first
+  const sample = k => SAMPLES[order[k]] || SAMPLES[0];
+
+  const animateNum = (el, to) => {
+    const from = +el.dataset.v < 0 ? 0 : +el.dataset.v; el.dataset.v = to;
+    if (from === to) { el.textContent = to; return; }
+    const t0 = performance.now(), dur = 700;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+  const rgba = (c, a) => c.startsWith('#') ? c + Math.round(a * 255).toString(16).padStart(2, '0') : c.replace('rgb(', 'rgba(').replace(')', `,${a})`);
+
+  /* ======================= LIVE DEMO ======================= */
+  const stage = $('#stage'), shot = $('#shot'), feed = $('#feed'), ov = $('#ov'), ctx = ov.getContext('2d');
+  const tag = $('#tag'), cap = $('#cap'), meta = $('#meta'), statusEl = $('#status');
+  let mode = 'sample', sIdx = 0, boxes = [], running = false, busy = false, stream = null, drawT = 0, lastFile = null;
+
+  const setTag = (t, cls) => { tag.querySelector('span').textContent = t; tag.className = 'tag ' + (cls || ''); };
+  const showCounts = (counts, total) => {
+    counts.forEach((n, id) => { const el = $(`.cls[data-id="${id}"]`); if (!el) return; animateNum(el.querySelector('.num'), n); el.classList.toggle('hit', n > 0); });
+    animateNum($('#total'), total);
+  };
+  const clearCounts = () => { $$('.cls').forEach(c => { c.classList.remove('hit'); const n = c.querySelector('.num'); n.dataset.v = -1; n.textContent = '–'; }); const t = $('#total'); t.dataset.v = -1; t.textContent = '–'; };
+  const media = () => (mode === 'video' || mode === 'camera') ? feed : shot;
+
+  function drawBoxes(progress = 1) {
+    const r = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    ov.width = r.width * dpr; ov.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+    const m = media(), vw = m.videoWidth || m.naturalWidth, vh = m.videoHeight || m.naturalHeight; if (!vw) return;
+    const s = Math.min(r.width / vw, r.height / vh), w = vw * s, h = vh * s, ox = (r.width - w) / 2, oy = (r.height - h) / 2;
+    ctx.font = `600 ${Math.max(11, Math.min(14, w / 70))}px Inter, sans-serif`;
+    boxes.forEach((b, i) => {
+      const k = Math.max(0, Math.min(1, progress * (boxes.length + 1) - i * .7)); if (k <= 0) return;
+      const x = ox + b.x1 * w, y = oy + b.y1 * h, bw = (b.x2 - b.x1) * w, bh = (b.y2 - b.y1) * h, col = b.color || COLOR[b.cls];
+      ctx.globalAlpha = k; ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.shadowColor = col; ctx.shadowBlur = 12;
+      ctx.strokeRect(x, y, bw, bh); ctx.shadowBlur = 0;
+      ctx.fillStyle = rgba(col, .08); ctx.fillRect(x, y, bw, bh);
+      const label = `${i + 1} · ${b.name} ${(+b.conf).toFixed(2)}`, tw = ctx.measureText(label).width + 12;
+      const ly = y - 20 < 0 ? y : y - 20;
+      ctx.fillStyle = col; ctx.fillRect(x, ly, tw, 20); ctx.fillStyle = '#021027'; ctx.fillText(label, x + 6, ly + 14);
+      ctx.globalAlpha = 1;
+    });
+  }
+  function animateIn() {
+    stage.classList.remove('scanning'); void stage.offsetWidth; stage.classList.add('scanning');
+    const t0 = performance.now(), id = ++drawT;
+    const step = now => { if (id !== drawT) return; const p = Math.min(1, (now - t0) / 1400); drawBoxes(p); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  addEventListener('resize', () => drawBoxes());
+  document.addEventListener('fullscreenchange', () => setTimeout(() => drawBoxes(), 80));
+
+  function stopFeed() {
+    running = false; drawT++;
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    feed.pause(); feed.removeAttribute('src'); feed.srcObject = null; feed.hidden = true; shot.hidden = false; $('#playBtn').hidden = true;
+  }
+  function selectSrc(s) { $$('.sources button').forEach(b => b.classList.toggle('on', b.dataset.src === s)); $('#sampleNav').style.visibility = s === 'sample' ? 'visible' : 'hidden'; }
+
+  function showSample(i) {
+    if (!SAMPLES.length) { setTag('NO SAMPLES'); return; }
+    stopFeed(); mode = 'sample'; selectSrc('sample'); sIdx = (i + SAMPLES.length) % SAMPLES.length;
+    const s = sample(sIdx); boxes = []; drawBoxes();
+    shot.onload = () => { boxes = s.boxes; animateIn(); showCounts(s.counts, s.total); };
+    shot.src = s.src;
+    setTag(`SAMPLE ${sIdx + 1}/${SAMPLES.length}`, 'ok');
+    cap.textContent = 'Real model output on a held-out test photo (not seen in training)';
+    statusEl.textContent = 'Sample result'; meta.classList.remove('err');
+  }
+  $('#prevS').onclick = () => showSample(sIdx - 1);
+  $('#nextS').onclick = () => showSample(sIdx + 1);
+
+  async function analyse(blob) {
+    if (window.SGLocal) return SGLocal.count(blob, +$('#conf').value, t => { statusEl.textContent = t; });
+    const fd = new FormData(); fd.append('image', blob, blob.name || 'frame.jpg'); fd.append('conf', $('#conf').value); fd.append('annotate', '0');
+    const r = await fetch('/count', { method: 'POST', body: fd }); const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status); return d;
+  }
+  const report = d => { meta.classList.remove('err'); meta.textContent = `YOLOv8s · analysed ${d.size || ''} in ${d.ms} ms${d.backend ? ' in your browser (' + d.backend + ')' : ''} · confidence ${(+d.conf).toFixed(2)}`; };
+  const fail = e => { meta.textContent = 'Error: ' + e.message; meta.classList.add('err'); statusEl.textContent = 'Error'; };
+  const countsOf = d => { const a = CLASSES.map(() => 0); d.counts.forEach(c => a[c.id] = c.n); return a; };
+
+  async function runImage(file) {
+    stopFeed(); mode = 'image'; selectSrc('image'); lastFile = file; boxes = []; drawBoxes();
+    const loaded = new Promise(res => { shot.onload = res; });
+    shot.src = URL.createObjectURL(file); setTag('ANALYSING', 'live'); cap.textContent = file.name; statusEl.textContent = 'Analysing…'; clearCounts();
+    try {
+      const [d] = await Promise.all([analyse(file), loaded]);
+      boxes = d.boxes; animateIn(); showCounts(countsOf(d), d.total);
+      setTag('PHOTO', 'ok'); statusEl.textContent = d.total ? 'Result ready' : 'No instruments found'; report(d);
+    } catch (e) { fail(e); setTag('ERROR'); }
+  }
+
+  const grab = document.createElement('canvas');
+  async function loop() {
+    while (running) {
+      if (feed.paused || feed.readyState < 2 || busy) { await new Promise(r => setTimeout(r, 120)); continue; }
+      const vw = feed.videoWidth, vh = feed.videoHeight, k = Math.min(1, 1280 / Math.max(vw, vh));
+      grab.width = Math.round(vw * k); grab.height = Math.round(vh * k); grab.getContext('2d').drawImage(feed, 0, 0, grab.width, grab.height);
+      const blob = await new Promise(r => grab.toBlob(r, 'image/jpeg', .9)); busy = true;
+      try { const d = await analyse(blob); if (running) { boxes = d.boxes; drawBoxes(); showCounts(countsOf(d), d.total); report(d); statusEl.textContent = 'Live update'; } }
+      catch (e) { fail(e); await new Promise(r => setTimeout(r, 800)); }
+      busy = false;
+    }
+  }
+  function startFeed(kind, label) {
+    mode = kind; shot.hidden = true; feed.hidden = false; boxes = []; drawBoxes(); clearCounts(); $('#playBtn').hidden = false;
+    cap.textContent = label; statusEl.textContent = 'Starting…'; running = true; feed.play().catch(() => {}); loop();
+  }
+  function runVideo(file) { stopFeed(); selectSrc('video'); feed.loop = true; feed.src = URL.createObjectURL(file); startFeed('video', file.name); }
+  async function runCamera() {
+    stopFeed();
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+    catch (e) { fail(new Error('Camera not available (' + e.name + ')')); return; }
+    selectSrc('camera'); feed.loop = false; feed.srcObject = stream; startFeed('camera', 'Live camera');
+  }
+  setInterval(() => {
+    if (mode === 'video' || mode === 'camera') { setTag(feed.paused ? 'PAUSED' : 'LIVE', feed.paused ? '' : 'live'); $('#playBtn use').setAttribute('href', feed.paused ? '#i-play' : '#i-pause'); }
+  }, 250);
+
+  $$('.sources button').forEach(b => b.addEventListener('click', () => {
+    const s = b.dataset.src;
+    if (s === 'sample') showSample(sIdx); else if (s === 'image') $('#fileImg').click(); else if (s === 'video') $('#fileVid').click(); else runCamera();
+  }));
+  $('#fileImg').onchange = e => { const f = e.target.files[0]; if (f) runImage(f); e.target.value = ''; };
+  $('#fileVid').onchange = e => { const f = e.target.files[0]; if (f) runVideo(f); e.target.value = ''; };
+  $('#playBtn').onclick = () => feed.paused ? feed.play().catch(() => {}) : feed.pause();
+  $('#fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.();
+  $('#conf').oninput = e => $('#confV').textContent = (+e.target.value).toFixed(2);
+  $('#conf').onchange = () => { if (mode === 'image' && lastFile) runImage(lastFile); };
+  const demo = $('#demo');
+  ['dragenter', 'dragover'].forEach(ev => demo.addEventListener(ev, e => { e.preventDefault(); demo.classList.add('dropping'); }));
+  ['dragleave', 'drop'].forEach(ev => demo.addEventListener(ev, e => { e.preventDefault(); demo.classList.remove('dropping'); }));
+  demo.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (!f) return; f.type.startsWith('video') ? runVideo(f) : runImage(f); });
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (mode === 'sample') showSample(0); } }, { threshold: .2 }).observe(stage);
+
+  /* ======================= STORY VISUALS (real samples) ======================= */
+  const svgNS = 'http://www.w3.org/2000/svg';
+  function buildFrame(fr) {
+    const s = sample(+fr.dataset.sample); if (!s) return;
+    const img = fr.querySelector('img'); if (img) img.src = s.src;
+    const svg = fr.querySelector('svg.ov'); if (!svg) return;
+    const track = fr.classList.contains('track'), fs = Math.round(s.w / 45), sw = (s.w / 260).toFixed(1);
+    svg.setAttribute('viewBox', `0 0 ${s.w} ${s.h}`); svg.setAttribute('preserveAspectRatio', 'none');
+    s.boxes.forEach((b, i) => {
+      const g = document.createElementNS(svgNS, 'g'); g.setAttribute('class', 'bx'); g.dataset.cls = b.cls;
+      const x = b.x1 * s.w, y = b.y1 * s.h, w = (b.x2 - b.x1) * s.w, h = (b.y2 - b.y1) * s.h, col = COLOR[b.cls];
+      const txt = track ? '#' + (i + 1) : b.name, lw = txt.length * fs * .6 + fs, lh = fs * 1.5, ly = y - lh < 0 ? y : y - lh;
+      g.innerHTML = `<rect class="fill" x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}"/>
+        <rect class="st" x="${x}" y="${y}" width="${w}" height="${h}" stroke="${col}" stroke-width="${sw}" pathLength="1" style="transition-delay:${i * .12}s"/>
+        <rect class="lb" x="${x}" y="${ly}" width="${lw}" height="${lh}" fill="${col}" style="transition-delay:${i * .12 + .3}s"/>
+        <text x="${x + fs * .5}" y="${ly + lh * .72}" fill="#021027" style="font-size:${fs}px;transition-delay:${i * .12 + .3}s">${txt}</text>`;
+      svg.appendChild(g);
+    });
+  }
+  $$('.frame').forEach(buildFrame);
+  const drawIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); drawIO.unobserve(e.target); } }), { threshold: .3 });
+  $$('.frame.boxes').forEach(f => drawIO.observe(f));
+  const stepIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: .35 });
+  $$('.step').forEach(s => stepIO.observe(s));
+
+  // step 3: a reticle hops from instrument to instrument
+  const tr = $('.frame.track'), ret = tr && tr.querySelector('.reticle');
+  if (tr && ret && SAMPLES.length) {
+    const s = sample(+tr.dataset.sample); let k = 0;
+    const hop = () => {
+      const i = k++ % s.boxes.length, b = s.boxes[i];
+      Object.assign(ret.style, { left: b.x1 * 100 + '%', top: b.y1 * 100 + '%', width: (b.x2 - b.x1) * 100 + '%', height: (b.y2 - b.y1) * 100 + '%' });
+      ret.querySelector('span').textContent = `#${i + 1} ${b.name} · ${Math.round(b.conf * 100)}%`;
+    };
+    hop(); setInterval(() => { if (tr.closest('.step').classList.contains('in')) hop(); }, 1400);
+  }
+
+  // step 4: counter board from the same real sample
+  const board = $('#board'), bs = SAMPLES.length && sample(+board.dataset.sample);
+  if (bs) {
+    const mx = Math.max(...bs.counts, 1);
+    board.innerHTML = CLASSES.map(c => `<div class="row" style="--c:${c.color}"><div class="tool"><svg class="ic"><use href="#t-${c.icon}"/></svg></div><span>${c.name}</span><div class="bar"><i data-w="${bs.counts[c.id] / mx * 100}"></i></div><b data-v="-1" data-to="${bs.counts[c.id]}">0</b></div>`).join('')
+      + `<div class="tot"><span>Total on tray</span><b data-v="-1" data-to="${bs.total}">0</b></div><div class="src">Model counts for the full-tray test photo in step 03</div>`;
+    new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect();
+      board.querySelectorAll('[data-to]').forEach(el => animateNum(el, +el.dataset.to));
+      board.querySelectorAll('.bar i').forEach(el => el.style.width = el.dataset.w + '%'); }, { threshold: .4 }).observe(board);
+  }
+
+  // features: highlight one class on the showcase
+  const show = $('#showcase');
+  $$('#chips button').forEach(btn => {
+    const on = () => { $$('#chips button').forEach(b => b.classList.toggle('on', b === btn)); show.querySelectorAll('.bx').forEach(g => { g.classList.toggle('dim', g.dataset.cls !== btn.dataset.id); g.classList.toggle('focus', g.dataset.cls === btn.dataset.id); }); };
+    const off = () => { btn.classList.remove('on'); show.querySelectorAll('.bx').forEach(g => g.classList.remove('dim', 'focus')); };
+    btn.addEventListener('mouseenter', on); btn.addEventListener('focus', on); btn.addEventListener('mouseleave', off); btn.addEventListener('blur', off); btn.addEventListener('click', on);
+  });
+
+  /* scroll-linked: spine progress + about parallax */
+  const steps = $('#steps'), spine = $('.spine'), ah = $('#aboutHero'); let ticking = false;
+  const onScroll = () => {
+    const vh = innerHeight, r = steps.getBoundingClientRect();
+    spine.style.setProperty('--p', Math.max(0, Math.min(1, (vh * .55 - r.top) / r.height)));
+    const a = ah.getBoundingClientRect(); ah.style.setProperty('--ap', Math.max(0, Math.min(1, (vh - a.top) / (vh + a.height))));
+    ticking = false;
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>

@@ -84,8 +84,10 @@ def predict(img_bgr, conf):
     indices = []
     for cls in np.unique(classes):
         class_indices = np.flatnonzero(classes == cls)
+        # cv2.dnn.NMSBoxes expects [x, y, width, height], not [x1, y1, x2, y2]
+        xywh_tl = np.c_[xyxy[class_indices, :2], xywh[class_indices, 2:]]
         selected = cv2.dnn.NMSBoxes(
-            xyxy[class_indices].tolist(),
+            xywh_tl.tolist(),
             confidences[class_indices].tolist(),
             conf,
             NMS_IOU,

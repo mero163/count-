@@ -1,6 +1,6 @@
 [
  {
-  "src": "/static/demo/d0.jpg",
+  "src": "static/demo/d0.jpg",
   "w": 1280,
   "h": 720,
   "counts": [
@@ -60,7 +60,7 @@
   ]
  },
  {
-  "src": "/static/demo/d1.jpg",
+  "src": "static/demo/d1.jpg",
   "w": 1280,
   "h": 720,
   "counts": [
@@ -174,7 +174,7 @@
   ]
  },
  {
-  "src": "/static/demo/d2.jpg",
+  "src": "static/demo/d2.jpg",
   "w": 1280,
   "h": 720,
   "counts": [
@@ -216,7 +216,7 @@
   ]
  },
  {
-  "src": "/static/demo/d3.jpg",
+  "src": "static/demo/d3.jpg",
   "w": 1280,
   "h": 720,
   "counts": [

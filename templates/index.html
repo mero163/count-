@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SurgiGard · AI Surgical Instrument Counting</title>
-<link rel="preload" as="image" href="/static/hero_poster.jpg">
+<link rel="preload" as="image" href="static/hero_poster.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sora:wght@300;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -283,8 +283,8 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
 
 <!-- 1. HERO: the video and the name, nothing else -->
 <section class="hero" id="top">
-  <video id="heroVid" autoplay muted loop playsinline preload="auto" poster="/static/hero_poster.jpg" aria-hidden="true">
-    <source src="/static/hero.mp4" type="video/mp4">
+  <video id="heroVid" autoplay muted loop playsinline preload="auto" poster="static/hero_poster.jpg" aria-hidden="true">
+    <source src="static/hero.mp4" type="video/mp4">
   </video>
   <div class="shade"></div><div class="seam" id="seam"></div>
   <div class="mark">
@@ -429,7 +429,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
         <div class="fitem reveal d2"><div class="fi"><svg class="ic"><use href="#i-bolt"/></svg></div><div><h4>Photo, video or live camera</h4>
           <p>The same model runs on all three. Boxes and counts update as each frame is analysed.</p></div></div>
         <div class="fitem reveal d3"><div class="fi"><svg class="ic"><use href="#i-lock"/></svg></div><div><h4>Runs locally</h4>
-          <p>Images are analysed on this computer. Nothing is uploaded to a cloud service.</p></div></div>
+          <p>Images are analysed on your own device. Your photos are never uploaded or stored.</p></div></div>
       </div>
     </div>
   </div>
@@ -438,7 +438,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
 <!-- 5. ABOUT -->
 <section class="about" id="about">
   <div class="about-hero" id="aboutHero">
-    <img src="/static/or_room.png" alt="Operating room with instruments laid out on a sterile drape" loading="lazy">
+    <img src="static/or_room.png" alt="Operating room with instruments laid out on a sterile drape" loading="lazy">
     <div class="wrap reveal"><div class="kicker">About</div>
       <h2>No instrument should be <em>left behind</em></h2>
       <p class="lead">Every operation ends with a count. SurgiGard gives that count a second pair of eyes.</p></div>
@@ -488,7 +488,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; heroOn ? hv.play().catch(() => {}) : hv.pause(); $('#nav').classList.toggle('show', !e.isIntersecting); }, { threshold: .15 }).observe($('#top'));
 
   let SAMPLES = [];
-  try { SAMPLES = await (await fetch('/static/demo/demo.json')).json(); } catch (e) {}
+  try { SAMPLES = await (await fetch('static/demo/demo.json')).json(); } catch (e) {}
   SAMPLES.forEach(s => s.boxes.forEach(b => { b.name = b.name || NAME[b.cls]; }));
   const order = SAMPLES.map((s, i) => i).sort((a, b) => SAMPLES[b].total - SAMPLES[a].total);  // fullest tray first
   const sample = k => SAMPLES[order[k]] || SAMPLES[0];
@@ -563,11 +563,12 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   $('#nextS').onclick = () => showSample(sIdx + 1);
 
   async function analyse(blob) {
+    if (window.SGLocal) return SGLocal.count(blob, +$('#conf').value, t => { statusEl.textContent = t; });
     const fd = new FormData(); fd.append('image', blob, blob.name || 'frame.jpg'); fd.append('conf', $('#conf').value); fd.append('annotate', '0');
     const r = await fetch('/count', { method: 'POST', body: fd }); const d = await r.json();
     if (!r.ok) throw new Error(d.error || r.status); return d;
   }
-  const report = d => { meta.classList.remove('err'); meta.textContent = `YOLOv8s · analysed ${d.size || ''} in ${d.ms} ms · confidence ${(+d.conf).toFixed(2)}`; };
+  const report = d => { meta.classList.remove('err'); meta.textContent = `YOLOv8s · analysed ${d.size || ''} in ${d.ms} ms${d.backend ? ' in your browser (' + d.backend + ')' : ''} · confidence ${(+d.conf).toFixed(2)}`; };
   const fail = e => { meta.textContent = 'Error: ' + e.message; meta.classList.add('err'); statusEl.textContent = 'Error'; };
   const countsOf = d => { const a = CLASSES.map(() => 0); d.counts.forEach(c => a[c.id] = c.n); return a; };
 
