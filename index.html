@@ -104,6 +104,16 @@ section{position:relative}
 .caption .nav-s{display:flex;gap:8px;pointer-events:auto}
 .caption .nav-s button{width:38px;height:38px;border-radius:50%;background:rgba(1,6,18,.7);display:grid;place-items:center;font-size:16px;transition:background .2s}
 .caption .nav-s button:hover{background:rgba(47,139,255,.45)}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:min(440px,84%);padding:22px 24px;border-radius:18px;text-align:center;
+  background:rgba(3,12,32,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(90,160,255,.3);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.msg[hidden]{display:none}
+.msg b{display:block;font-family:Sora,sans-serif;font-size:18px;font-weight:600}
+.msg span{display:block;margin-top:8px;color:var(--mut);font-size:14px;line-height:1.5}
+.msg i{display:block;height:5px;border-radius:5px;margin-top:16px;background:rgba(255,255,255,.08);overflow:hidden}
+.msg i[hidden]{display:none}
+.msg i u{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 10px var(--cyan);transition:width .3s}
+.msg.err{border-color:rgba(255,110,130,.5)}.msg.err b{color:#ff9aa8}
+.msg button{margin-top:14px;padding:8px 16px;border-radius:999px;font-size:13px;background:rgba(47,139,255,.25)}
 .dropping .experience{box-shadow:0 0 0 2px var(--cyan),0 0 60px rgba(63,230,255,.5)}
 
 .results{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.35fr);border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(14,36,86,.45),rgba(6,16,40,.6));backdrop-filter:blur(14px)}
@@ -322,6 +332,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
           <video id="feed" muted playsinline hidden></video>
           <canvas id="ov"></canvas>
           <div class="scan"></div>
+          <div class="msg" id="msg" hidden><b></b><span></span><i><u></u></i><button type="button" hidden>OK</button></div>
           <div class="hud">
             <div class="tag" id="tag"><i></i><span>SAMPLE</span></div>
             <div class="right">
@@ -489,7 +500,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   <span>AI surgical instrument counting · runs locally · YOLOv8s @ 960 px</span>
 </footer>
 
-<script>window.SG_CFG = {"imgsz": 960, "nms_iou": 0.6, "conf": 0.6, "model": "BEST_MODEL.onnx"};</script>
+<script>window.SG_CFG = {"imgsz": 960, "nms_iou": 0.6, "conf": 0.6, "model": "BEST_MODEL.onnx", "model_fp16": "BEST_MODEL_fp16.onnx"};</script>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.all.min.js"></script>
 <script id="classes" type="application/json">[{"color": "rgb(56,232,255)", "icon": "episiotomy", "id": 0, "name": "Episiotomy Scissors"}, {"color": "rgb(255,92,138)", "icon": "forceps", "id": 1, "name": "Forceps"}, {"color": "rgb(77,163,255)", "icon": "hemostat", "id": 2, "name": "Hemostat"}, {"color": "rgb(255,176,64)", "icon": "mayo", "id": 3, "name": "Mayo Scissors"}, {"color": "rgb(167,139,250)", "icon": "scalpel", "id": 4, "name": "Scalpel"}]</script>
 <script src="static/js/infer.js"></script>
@@ -578,7 +589,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
 
   function showSample(i) {
     if (!SAMPLES.length) { setTag('NO SAMPLES'); return; }
-    stopFeed(); mode = 'sample'; selectSrc('sample'); sIdx = (i + SAMPLES.length) % SAMPLES.length;
+    stopFeed(); hideMsg(); mode = 'sample'; selectSrc('sample'); sIdx = (i + SAMPLES.length) % SAMPLES.length;
     const s = sample(sIdx); boxes = []; drawBoxes();
     shot.onload = () => { boxes = s.boxes; animateIn(); showCounts(s.counts, s.total); };
     shot.src = s.src;
@@ -589,24 +600,41 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   $('#prevS').onclick = () => showSample(sIdx - 1);
   $('#nextS').onclick = () => showSample(sIdx + 1);
 
-  async function analyse(blob) {
-    if (window.SGLocal) return SGLocal.count(blob, +$('#conf').value, t => { statusEl.textContent = t; });
+  const msg = $('#msg');
+  function showMsg(title, sub, pct, isErr) {
+    msg.hidden = false; msg.classList.toggle('err', !!isErr);
+    msg.querySelector('b').textContent = title; msg.querySelector('span').textContent = sub || '';
+    const bar = msg.querySelector('i'); bar.hidden = pct == null; if (pct != null) bar.firstChild.style.width = pct + '%';
+    msg.querySelector('button').hidden = !isErr;
+  }
+  const hideMsg = () => { msg.hidden = true; };
+  msg.querySelector('button').onclick = hideMsg;
+  const PHASE = { download: 'Loading the AI model…', init: 'Starting the AI model…', warmup: 'Preparing the AI model…' };
+  const onModelState = st => {
+    if (PHASE[st.phase]) { showMsg(PHASE[st.phase], st.phase === 'download' ? `${st.pct}% of ${st.mb || 45} MB · only the first time, then it is cached` : 'Almost ready', st.phase === 'download' ? st.pct : 100); statusEl.textContent = PHASE[st.phase]; }
+    else if (st.phase === 'ready') { hideMsg(); }
+  };
+
+  async function analyse(src) {
+    if (window.SGLocal) return SGLocal.count(src, +$('#conf').value, onModelState);
     const fd = new FormData(); fd.append('image', blob, blob.name || 'frame.jpg'); fd.append('conf', $('#conf').value); fd.append('annotate', '0');
     const r = await fetch('/count', { method: 'POST', body: fd }); const d = await r.json();
     if (!r.ok) throw new Error(d.error || r.status); return d;
   }
   const report = d => { meta.classList.remove('err'); meta.textContent = `YOLOv8s · analysed ${d.size || ''} in ${d.ms} ms${d.backend ? ' in your browser (' + d.backend + ')' : ''} · confidence ${(+d.conf).toFixed(2)}`; };
-  const fail = e => { meta.textContent = 'Error: ' + e.message; meta.classList.add('err'); statusEl.textContent = 'Error'; };
+  const fail = e => { meta.textContent = 'Error: ' + e.message; meta.classList.add('err'); statusEl.textContent = 'Error'; showMsg('Could not analyse this', e.message, null, true); };
   const countsOf = d => { const a = CLASSES.map(() => 0); d.counts.forEach(c => a[c.id] = c.n); return a; };
 
   async function runImage(file) {
     stopFeed(); mode = 'image'; selectSrc('image'); lastFile = file; boxes = []; drawBoxes();
-    const loaded = new Promise(res => { shot.onload = res; });
+    hideMsg();
+    const loaded = new Promise((res, rej) => { shot.onload = res; shot.onerror = () => rej(new Error('This browser cannot open this image file. Please use a JPG or PNG photo (iPhone HEIC photos are not supported).')); });
     shot.src = URL.createObjectURL(file); setTag('ANALYSING', 'live'); cap.textContent = file.name; statusEl.textContent = 'Analysing…'; clearCounts();
     try {
       const [d] = await Promise.all([analyse(file), loaded]);
       boxes = d.boxes; animateIn(); showCounts(countsOf(d), d.total);
       setTag('PHOTO', 'ok'); statusEl.textContent = d.total ? 'Result ready' : 'No instruments found'; report(d);
+      if (!d.total) showMsg('No instruments detected', 'Try a photo taken from above, with the whole tray in view and good light. You can also lower the confidence slider below.', null, true);
     } catch (e) { fail(e); setTag('ERROR'); }
   }
 
@@ -614,16 +642,21 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   async function loop() {
     while (running) {
       if (feed.paused || feed.readyState < 2 || busy) { await new Promise(r => setTimeout(r, 120)); continue; }
-      const vw = feed.videoWidth, vh = feed.videoHeight, k = Math.min(1, 1280 / Math.max(vw, vh));
-      grab.width = Math.round(vw * k); grab.height = Math.round(vh * k); grab.getContext('2d').drawImage(feed, 0, 0, grab.width, grab.height);
-      const blob = await new Promise(r => grab.toBlob(r, 'image/jpeg', .9)); busy = true;
-      try { const d = await analyse(blob); if (running) { boxes = d.boxes; drawBoxes(); showCounts(countsOf(d), d.total); report(d); statusEl.textContent = 'Live update'; } }
-      catch (e) { fail(e); await new Promise(r => setTimeout(r, 800)); }
+      busy = true;
+      try {
+        let src = feed;
+        if (!window.SGLocal) {   // server mode: send a JPEG of the current frame
+          const vw = feed.videoWidth, vh = feed.videoHeight, k = Math.min(1, 1280 / Math.max(vw, vh));
+          grab.width = Math.round(vw * k); grab.height = Math.round(vh * k); grab.getContext('2d').drawImage(feed, 0, 0, grab.width, grab.height);
+          src = await new Promise(r => grab.toBlob(r, 'image/jpeg', .9));
+        }
+        const d = await analyse(src); if (running) { boxes = d.boxes; drawBoxes(); showCounts(countsOf(d), d.total); report(d); statusEl.textContent = `Live · ${(1000 / Math.max(1, d.ms)).toFixed(1)} updates/s`; } }
+      catch (e) { fail(e); running = false; }
       busy = false;
     }
   }
   function startFeed(kind, label) {
-    mode = kind; shot.hidden = true; feed.hidden = false; boxes = []; drawBoxes(); clearCounts(); $('#playBtn').hidden = false;
+    mode = kind; hideMsg(); shot.hidden = true; feed.hidden = false; boxes = []; drawBoxes(); clearCounts(); $('#playBtn').hidden = false;
     cap.textContent = label; statusEl.textContent = 'Starting…'; running = true; feed.play().catch(() => {}); loop();
   }
   function runVideo(file) { stopFeed(); selectSrc('video'); feed.loop = true; feed.src = URL.createObjectURL(file); startFeed('video', file.name); }
@@ -651,7 +684,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   ['dragenter', 'dragover'].forEach(ev => demo.addEventListener(ev, e => { e.preventDefault(); demo.classList.add('dropping'); }));
   ['dragleave', 'drop'].forEach(ev => demo.addEventListener(ev, e => { e.preventDefault(); demo.classList.remove('dropping'); }));
   demo.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (!f) return; f.type.startsWith('video') ? runVideo(f) : runImage(f); });
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (mode === 'sample') showSample(0); } }, { threshold: .2 }).observe(stage);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (mode === 'sample') showSample(0); if (window.SGLocal) SGLocal.preload().catch(() => {}); } }, { threshold: .2 }).observe(stage);
 
   /* ======================= STORY VISUALS (real samples) ======================= */
   const svgNS = 'http://www.w3.org/2000/svg';

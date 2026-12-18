@@ -15,7 +15,7 @@ ORT = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.all.min.js"
 
 html = app.test_client().get("/").get_data(as_text=True)
 inject = (
-    f'<script>window.SG_CFG = {json.dumps({"imgsz": IMGSZ, "nms_iou": NMS_IOU, "conf": DEFAULT_CONF, "model": "BEST_MODEL.onnx"})};</script>\n'
+    f'<script>window.SG_CFG = {json.dumps({"imgsz": IMGSZ, "nms_iou": NMS_IOU, "conf": DEFAULT_CONF, "model": "BEST_MODEL.onnx", "model_fp16": "BEST_MODEL_fp16.onnx"})};</script>\n'
     f'<script src="{ORT}"></script>\n'
     '<script id="classes"'
 )
