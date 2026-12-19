@@ -36,6 +36,18 @@
     return b.subarray(0, got);
   }
 
+  /* the runtime normally comes from the <script> tag; if that CDN failed, retry it and then a second one */
+  async function loadRuntime() {
+    for (const url of ['', ...(CFG.ort || [])]) {
+      if (window.ort) return;
+      if (url) await new Promise(res => {
+        const el = document.createElement('script'), t = setTimeout(res, 20000);
+        el.onload = el.onerror = () => { clearTimeout(t); res(); }; el.src = url; document.head.appendChild(el);
+      });
+    }
+    if (!window.ort) throw new Error('The AI engine could not be downloaded. Check the internet connection (or an ad blocker), then try again.');
+  }
+
   async function pickBackend() {
     try {
       const a = navigator.gpu && await navigator.gpu.requestAdapter();
@@ -48,6 +60,8 @@
   function getSession(onState) {
     if (onState) { listeners.add(onState); onState(state); }
     if (!sessionP) sessionP = (async () => {
+      emit('download', 0);
+      await loadRuntime();
       const { be, f16 } = await pickBackend();
       let s, buf, mb = 45;
       if (be === 'webgpu' && f16 && MODEL16) {

@@ -99,6 +99,10 @@ section{position:relative}
 .hud .right button{width:38px;height:38px;border-radius:10px;background:rgba(1,6,18,.7);display:grid;place-items:center;font-size:17px;transition:background .2s}
 .hud .right button:hover{background:rgba(47,139,255,.45)}
 .hud .right button[hidden]{display:none}
+.hud .right #flipBtn{width:auto;padding:0 13px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.hud .right #flipBtn[hidden]{display:none}
+.hud .right #flipBtn svg{font-size:18px}
+.hud .right #flipBtn:disabled{opacity:.5}
 .caption{position:absolute;left:18px;right:18px;bottom:16px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
 .caption span{padding:8px 13px;border-radius:10px;background:rgba(1,6,18,.7);backdrop-filter:blur(8px);font-size:12.5px;color:#c6d4ea}
 .caption .nav-s{display:flex;gap:8px;pointer-events:auto}
@@ -249,7 +253,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   .metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid rgba(90,160,255,.12)}
 }
 @media (max-width:560px){
-  .sources{width:100%;justify-content:space-between}.sources button{padding:10px 12px;font-size:13px}
+  .sources{width:100%;gap:2px;padding:5px}.sources button{flex:1 1 auto;justify-content:center;gap:5px;padding:10px 6px;font-size:12.5px}.sources svg{font-size:15px}
   .stage{aspect-ratio:4/3.4}
   .results{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cls{padding:18px 16px}
@@ -257,6 +261,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   .caption span{display:none}
 }
 .static .reveal{opacity:1;transform:none}.static .hero{height:941px;min-height:0}.static .mark svg,.static .mark h1,.static .scrollcue{animation-duration:.01s;animation-delay:0s}
+@media (max-width:350px){.sources svg{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mark svg,.mark h1,.scrollcue{opacity:1;filter:none}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -268,6 +273,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 4.5v15M17 4.5v15M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2l1.5-2h7l1.5 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4.5L20.5 9M20.5 4v5h-5M20 13a8 8 0 0 1-14 4.5L3.5 15M3.5 20v-5h5"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
@@ -336,6 +342,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
           <div class="hud">
             <div class="tag" id="tag"><i></i><span>SAMPLE</span></div>
             <div class="right">
+              <button id="flipBtn" title="Switch between back and front camera" aria-label="Flip camera" hidden><svg class="ic"><use href="#i-flip"/></svg>Flip</button>
               <button id="playBtn" title="Pause / play" hidden><svg class="ic"><use href="#i-pause"/></svg></button>
               <button id="fsBtn" title="Fullscreen"><svg class="ic"><use href="#i-expand"/></svg></button>
             </div>
@@ -500,7 +507,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   <span>AI surgical instrument counting · runs locally · YOLOv8s @ 960 px</span>
 </footer>
 
-<script>window.SG_CFG = {"imgsz": 960, "nms_iou": 0.6, "conf": 0.6, "model": "BEST_MODEL.onnx", "model_fp16": "BEST_MODEL_fp16.onnx"};</script>
+<script>window.SG_CFG = {"imgsz": 960, "nms_iou": 0.6, "conf": 0.6, "model": "BEST_MODEL.onnx", "model_fp16": "BEST_MODEL_fp16.onnx", "ort": ["https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.all.min.js", "https://unpkg.com/onnxruntime-web@1.31.1/dist/ort.all.min.js"]};</script>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.all.min.js"></script>
 <script id="classes" type="application/json">[{"color": "rgb(56,232,255)", "icon": "episiotomy", "id": 0, "name": "Episiotomy Scissors"}, {"color": "rgb(255,92,138)", "icon": "forceps", "id": 1, "name": "Forceps"}, {"color": "rgb(77,163,255)", "icon": "hemostat", "id": 2, "name": "Hemostat"}, {"color": "rgb(255,176,64)", "icon": "mayo", "id": 3, "name": "Mayo Scissors"}, {"color": "rgb(167,139,250)", "icon": "scalpel", "id": 4, "name": "Scalpel"}]</script>
 <script src="static/js/infer.js"></script>
@@ -580,8 +587,9 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   addEventListener('resize', () => drawBoxes());
   document.addEventListener('fullscreenchange', () => setTimeout(() => drawBoxes(), 80));
 
+  let feedId = 0;   // changes whenever the source changes, so late results from the old source are dropped
   function stopFeed() {
-    running = false; drawT++;
+    running = false; drawT++; feedId++; $('#flipBtn').hidden = true;
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     feed.pause(); feed.removeAttribute('src'); feed.srcObject = null; feed.hidden = true; shot.hidden = false; $('#playBtn').hidden = true;
   }
@@ -640,7 +648,8 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
 
   const grab = document.createElement('canvas');
   async function loop() {
-    while (running) {
+    const id = feedId, on = () => running && id === feedId;
+    while (on()) {
       if (feed.paused || feed.readyState < 2 || busy) { await new Promise(r => setTimeout(r, 120)); continue; }
       busy = true;
       try {
@@ -650,8 +659,8 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
           grab.width = Math.round(vw * k); grab.height = Math.round(vh * k); grab.getContext('2d').drawImage(feed, 0, 0, grab.width, grab.height);
           src = await new Promise(r => grab.toBlob(r, 'image/jpeg', .9));
         }
-        const d = await analyse(src); if (running) { boxes = d.boxes; drawBoxes(); showCounts(countsOf(d), d.total); report(d); statusEl.textContent = `Live · ${(1000 / Math.max(1, d.ms)).toFixed(1)} updates/s`; } }
-      catch (e) { fail(e); running = false; }
+        const d = await analyse(src); if (on()) { boxes = d.boxes; drawBoxes(); showCounts(countsOf(d), d.total); report(d); statusEl.textContent = `Live · ${(1000 / Math.max(1, d.ms)).toFixed(1)} updates/s`; } }
+      catch (e) { if (on()) { fail(e); running = false; } }
       busy = false;
     }
   }
@@ -660,14 +669,40 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
     cap.textContent = label; statusEl.textContent = 'Starting…'; running = true; feed.play().catch(() => {}); loop();
   }
   function runVideo(file) { stopFeed(); selectSrc('video'); feed.loop = true; feed.src = URL.createObjectURL(file); startFeed('video', file.name); }
-  async function runCamera() {
-    stopFeed();
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
-    catch (e) { fail(new Error('Camera not available (' + e.name + ')')); return; }
-    selectSrc('camera'); feed.loop = false; feed.srcObject = stream; startFeed('camera', 'Live camera');
+  /* camera: opens the back camera first (the one that looks at the tray); Flip switches to the other one */
+  let facing = 'environment', camId = '', camName = '';
+  const CAM_ERR = { NotAllowedError: 'Camera permission was denied. Allow the camera for this site in the browser settings, then try again.',
+    NotFoundError: 'No camera was found on this device.', NotReadableError: 'The camera is being used by another app. Close it and try again.' };
+  async function runCamera(pick) {
+    stopFeed(); const id = feedId;
+    const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    let st;
+    try { st = await navigator.mediaDevices.getUserMedia({ video: { ...size, ...(pick || { facingMode: { ideal: facing } }) }, audio: false }); }
+    catch (e) { if (id === feedId) fail(new Error(CAM_ERR[e.name] || 'Camera not available (' + e.name + ')')); return false; }
+    if (id !== feedId) { st.getTracks().forEach(t => t.stop()); return false; }   // another source was chosen meanwhile
+    stream = st;
+    const set = st.getVideoTracks()[0].getSettings(); camId = set.deviceId || '';
+    camName = set.facingMode === 'environment' ? 'BACK' : set.facingMode === 'user' ? 'FRONT' : '';
+    if (camName) facing = set.facingMode;
+    selectSrc('camera'); feed.loop = false; feed.srcObject = st;
+    startFeed('camera', camName ? (camName === 'BACK' ? 'Back camera' : 'Front camera') : 'Live camera'); $('#flipBtn').hidden = false;
+    return true;
   }
+  async function flipCamera() {
+    const btn = $('#flipBtn'); btn.disabled = true;
+    try {
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      if (cams.length < 2) { showMsg('Only one camera found', 'This device has no second camera to switch to.', null, true); return; }
+      const prev = camId, prevFacing = facing;
+      let ok;
+      if (camName) { facing = facing === 'environment' ? 'user' : 'environment'; ok = await runCamera(); }        // phones: back <-> front
+      else { const i = cams.findIndex(c => c.deviceId === prev); ok = await runCamera({ deviceId: { exact: cams[(i + 1) % cams.length].deviceId } }); }  // computers: next camera
+      if (!ok && mode === 'camera') { facing = prevFacing; await runCamera(prev ? { deviceId: { exact: prev } } : undefined); }
+    } finally { btn.disabled = false; }
+  }
+  $('#flipBtn').onclick = flipCamera;
   setInterval(() => {
-    if (mode === 'video' || mode === 'camera') { setTag(feed.paused ? 'PAUSED' : 'LIVE', feed.paused ? '' : 'live'); $('#playBtn use').setAttribute('href', feed.paused ? '#i-play' : '#i-pause'); }
+    if (mode === 'video' || mode === 'camera') { setTag((feed.paused ? 'PAUSED' : 'LIVE') + (mode === 'camera' && camName ? ' · ' + camName : ''), feed.paused ? '' : 'live'); $('#playBtn use').setAttribute('href', feed.paused ? '#i-play' : '#i-pause'); }
   }, 250);
 
   $$('.sources button').forEach(b => b.addEventListener('click', () => {
