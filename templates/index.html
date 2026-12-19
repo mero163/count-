@@ -108,6 +108,27 @@ section{position:relative}
 .caption .nav-s{display:flex;gap:8px;pointer-events:auto}
 .caption .nav-s button{width:38px;height:38px;border-radius:50%;background:rgba(1,6,18,.7);display:grid;place-items:center;font-size:16px;transition:background .2s}
 .caption .nav-s button:hover{background:rgba(47,139,255,.45)}
+/* expanded view: plain CSS, so it also works where element fullscreen does not exist (iPhone) */
+.stage.max{position:fixed;inset:0;z-index:1000;width:100%;height:100%;aspect-ratio:auto;border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+html.noscroll,html.noscroll body{overflow:hidden}
+.stage > img,.stage > video{transform-origin:0 0;-webkit-user-drag:none}
+.zoom{display:none;flex-direction:column;gap:8px;position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:3}
+.stage.max .zoom{display:flex}
+.zoom button{width:44px;height:44px;border-radius:50%;background:rgba(1,6,18,.75);font-size:22px;line-height:1}
+.legend{display:none;position:absolute;left:12px;right:12px;bottom:66px;z-index:3;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:none}
+.stage.max .legend{display:flex}
+.legend button{pointer-events:auto;display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;font-size:13px;background:rgba(1,6,18,.8);border:1px solid var(--c)}
+.legend button i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.legend button.off{opacity:.55;text-decoration:line-through;border-color:#5b6b86}.legend button.off i{background:transparent;box-shadow:inset 0 0 0 1.5px #8fa0bb}
+.cls{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.cls:hover{background:rgba(47,139,255,.14)}
+.cls:focus-visible,.legend button:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
+.cls .eye{position:absolute;right:14px;top:16px;font-size:18px;color:var(--mut)}
+.cls .eye .e-off{display:none}.cls.off .eye .e-off{display:block}.cls.off .eye .e-on{display:none}
+.cls.off .tool,.cls.off .nm,.cls.off .num{opacity:.35}.cls.off::before{opacity:.15;box-shadow:none}.cls.off .eye{color:#fff}
+.filterbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 26px;border-top:1px solid rgba(90,160,255,.12);font-size:13px;color:var(--mut)}
+.filterbar button{padding:8px 15px;border-radius:999px;font-weight:600;color:#fff;background:rgba(47,139,255,.28)}
+.filterbar button[hidden]{display:none}
 .msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:min(440px,84%);padding:22px 24px;border-radius:18px;text-align:center;
   background:rgba(3,12,32,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(90,160,255,.3);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .msg[hidden]{display:none}
@@ -274,6 +295,9 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5a2 2 0 0 1 2-2h2l1.5-2h7l1.5 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-4.5L20.5 9M20.5 4v5h-5M20 13a8 8 0 0 1-14 4.5L3.5 15M3.5 20v-5h5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM4 20 20 4"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
@@ -347,6 +371,8 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
               <button id="fsBtn" title="Fullscreen"><svg class="ic"><use href="#i-expand"/></svg></button>
             </div>
           </div>
+          <div class="zoom"><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button></div>
+          <div class="legend">{% for c in classes %}<button type="button" data-cls="{{ c.id }}" aria-pressed="true" style="--c:{{ c.color }}"><i></i>{{ c.name }}</button>{% endfor %}</div>
           <div class="caption">
             <span id="cap">Real model output on a held-out test photo</span>
             <div class="nav-s" id="sampleNav">
@@ -357,7 +383,8 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
         </div>
         <div class="results">
           {% for c in classes %}
-          <div class="cls" data-id="{{ c.id }}" style="--c:{{ c.color }}">
+          <div class="cls" data-id="{{ c.id }}" data-cls="{{ c.id }}" role="button" tabindex="0" aria-pressed="true" title="Show / hide {{ c.name }}" style="--c:{{ c.color }}">
+            <span class="eye"><svg class="ic e-on"><use href="#i-eye"/></svg><svg class="ic e-off"><use href="#i-eyeoff"/></svg></span>
             <div class="tool"><svg class="ic"><use href="#t-{{ c.icon }}"/></svg></div>
             <div class="nm">{{ c.name }}</div>
             <div class="num" data-v="-1">–</div>
@@ -365,6 +392,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
           {% endfor %}
           <div class="total"><div><div class="lbl">Total instruments</div><div class="sub" id="status">Waiting for input</div></div><div class="big" id="total" data-v="-1">–</div></div>
         </div>
+        <div class="filterbar"><span id="filterTxt">Tap an instrument to hide or show its labels</span><button type="button" id="showAll" hidden>Show all</button></div>
         <div class="foot">
           <label>Confidence <input type="range" id="conf" min="0.10" max="0.90" step="0.05" value="{{ conf }}"> <b id="confV">{{ conf }}</b></label>
           <span id="meta">YOLOv8s · {{ imgsz }} px · drop a photo or video anywhere on this section</span>
@@ -533,23 +561,43 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   const clearCounts = () => { $$('.cls').forEach(c => { c.classList.remove('hit'); const n = c.querySelector('.num'); n.dataset.v = -1; n.textContent = '–'; }); const t = $('#total'); t.dataset.v = -1; t.textContent = '–'; };
   const media = () => (mode === 'video' || mode === 'camera') ? feed : shot;
 
+  const hiddenCls = new Set();               // instrument types switched off by the user (display only, counts stay)
+  const view = { z: 1, x: 0, y: 0 };         // zoom / pan of the expanded view
   function drawBoxes(progress = 1) {
     const r = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     ov.width = r.width * dpr; ov.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
     const m = media(), vw = m.videoWidth || m.naturalWidth, vh = m.videoHeight || m.naturalHeight; if (!vw) return;
     const s = Math.min(r.width / vw, r.height / vh), w = vw * s, h = vh * s, ox = (r.width - w) / 2, oy = (r.height - h) / 2;
-    ctx.font = `600 ${Math.max(11, Math.min(14, w / 70))}px Inter, sans-serif`;
+    const z = view.z, small = r.width < 700, fs = small ? 11 : Math.max(11, Math.min(14, w / 70)), lh = Math.round(fs * 1.5);
+    ctx.font = `600 ${fs}px Inter, sans-serif`;
+    const items = [];
     boxes.forEach((b, i) => {
+      if (hiddenCls.has(b.cls)) return;
       const k = Math.max(0, Math.min(1, progress * (boxes.length + 1) - i * .7)); if (k <= 0) return;
-      const x = ox + b.x1 * w, y = oy + b.y1 * h, bw = (b.x2 - b.x1) * w, bh = (b.y2 - b.y1) * h, col = b.color || COLOR[b.cls];
-      ctx.globalAlpha = k; ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.shadowColor = col; ctx.shadowBlur = 12;
+      items.push({ b, i, k, col: b.color || COLOR[b.cls], x: view.x + z * (ox + b.x1 * w), y: view.y + z * (oy + b.y1 * h), bw: z * (b.x2 - b.x1) * w, bh: z * (b.y2 - b.y1) * h });
+    });
+    items.forEach(({ k, col, x, y, bw, bh }) => {
+      ctx.globalAlpha = k; ctx.strokeStyle = col; ctx.lineWidth = small ? 1.6 : 2.2; ctx.shadowColor = col; ctx.shadowBlur = small ? 5 : 12;
       ctx.strokeRect(x, y, bw, bh); ctx.shadowBlur = 0;
       ctx.fillStyle = rgba(col, .08); ctx.fillRect(x, y, bw, bh);
-      const label = `${i + 1} · ${b.name} ${(+b.conf).toFixed(2)}`, tw = ctx.measureText(label).width + 12;
-      const ly = y - 20 < 0 ? y : y - 20;
-      ctx.fillStyle = col; ctx.fillRect(x, ly, tw, 20); ctx.fillStyle = '#021027'; ctx.fillText(label, x + 6, ly + 14);
-      ctx.globalAlpha = 1;
     });
+    // labels last (never under a box), each in the first free spot around its box; only the number when there is no room
+    const used = [], free = (x, y, tw) => x >= 0 && y >= 0 && x + tw <= r.width && y + lh <= r.height && !used.some(u => x < u[0] + u[2] && x + tw > u[0] && y < u[1] + lh && y + lh > u[1]);
+    items.forEach(({ b, i, k, col, x, y, bw, bh }) => {
+      if (x + bw < 0 || y + bh < 0 || x > r.width || y > r.height) return;   // zoomed out of view
+      const texts = small ? [b.name, String(i + 1)] : [`${i + 1} · ${b.name} ${(+b.conf).toFixed(2)}`, `${i + 1} · ${b.name}`, String(i + 1)];
+      let spot = null;
+      for (const t of texts) {
+        const tw = ctx.measureText(t).width + 10;
+        const at = [[x, y - lh], [x + bw - tw, y - lh], [x, y + bh], [x + bw - tw, y + bh], [x, y], [x + bw - tw, y], [x, y + bh - lh], [x + bw - tw, y + bh - lh], [x + (bw - tw) / 2, y + (bh - lh) / 2]].find(p => free(p[0], p[1], tw));
+        if (at) { spot = [at[0], at[1], tw, t]; break; }
+      }
+      if (!spot) { const t = String(i + 1), tw = ctx.measureText(t).width + 10; spot = [Math.max(0, Math.min(r.width - tw, x)), Math.max(0, Math.min(r.height - lh, y)), tw, t]; }
+      used.push(spot);
+      ctx.globalAlpha = k; ctx.fillStyle = col; ctx.fillRect(spot[0], spot[1], spot[2], lh);
+      ctx.fillStyle = '#021027'; ctx.fillText(spot[3], spot[0] + 5, spot[1] + lh * .73);
+    });
+    ctx.globalAlpha = 1;
   }
   function animateIn() {
     stage.classList.remove('scanning'); void stage.offsetWidth; stage.classList.add('scanning');
@@ -557,12 +605,74 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
     const step = now => { if (id !== drawT) return; const p = Math.min(1, (now - t0) / 1400); drawBoxes(p); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  addEventListener('resize', () => drawBoxes());
-  document.addEventListener('fullscreenchange', () => setTimeout(() => drawBoxes(), 80));
+
+  /* zoom + pan (expanded view only) */
+  const redraw = () => { drawT++; drawBoxes(); };
+  function setView(z, x, y) {
+    const r = stage.getBoundingClientRect();
+    view.z = Math.max(1, Math.min(8, z));
+    view.x = Math.min(0, Math.max(r.width * (1 - view.z), x)); view.y = Math.min(0, Math.max(r.height * (1 - view.z), y));
+    const t = view.z === 1 ? '' : `translate(${view.x}px,${view.y}px) scale(${view.z})`;
+    shot.style.transform = t; feed.style.transform = t; redraw();
+  }
+  const resetView = () => setView(1, 0, 0);
+  const zoomAt = (f, px, py) => { const z = Math.max(1, Math.min(8, view.z * f)), k = z / view.z; setView(z, px - (px - view.x) * k, py - (py - view.y) * k); };
+  const isMax = () => stage.classList.contains('max');
+  const pts = new Map(); let lastTap = 0, moved = 0;
+  const local = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  stage.addEventListener('pointerdown', e => {
+    if (!isMax() || e.target.closest('button')) return;
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    if (!pts.size) moved = 0; pts.set(e.pointerId, local(e));
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const old = [...pts.values()].slice(0, 2), p = local(e), was = pts.get(e.pointerId); pts.set(e.pointerId, p); moved += Math.hypot(p.x - was.x, p.y - was.y);
+    const now = [...pts.values()].slice(0, 2);
+    if (now.length === 1) { if (view.z > 1) setView(view.z, view.x + p.x - was.x, view.y + p.y - was.y); return; }
+    const mid = a => ({ x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }), dist = a => Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1;
+    const m0 = mid(old), m1 = mid(now), z = Math.max(1, Math.min(8, view.z * dist(now) / dist(old))), k = z / view.z;
+    setView(z, m1.x - (m0.x - view.x) * k, m1.y - (m0.y - view.y) * k);
+  });
+  stage.addEventListener('pointerup', e => {
+    if (!pts.delete(e.pointerId) || pts.size || moved > 12) return;
+    const t = performance.now(), p = local(e);
+    if (t - lastTap < 320) { lastTap = 0; view.z > 1 ? resetView() : zoomAt(2.5, p.x, p.y); } else lastTap = t;
+  });
+  stage.addEventListener('pointercancel', e => pts.delete(e.pointerId));
+  stage.addEventListener('wheel', e => { if (!isMax()) return; e.preventDefault(); const p = local(e); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, p.x, p.y); }, { passive: false });
+  const zoomMid = f => { const r = stage.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2); };
+  $('#zIn').onclick = () => zoomMid(1.6); $('#zOut').onclick = () => zoomMid(1 / 1.6);
+
+  function setMax(on) {
+    if (on === isMax()) return;
+    stage.classList.toggle('max', on); document.documentElement.classList.toggle('noscroll', on); pts.clear();
+    $('#fsBtn use').setAttribute('href', on ? '#i-close' : '#i-expand'); $('#fsBtn').title = on ? 'Close' : 'Fullscreen';
+    if (on && stage.requestFullscreen) { try { Promise.resolve(stage.requestFullscreen()).catch(() => {}); } catch (_) {} }   // bonus where supported
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    resetView();
+  }
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setMax(false); setTimeout(resetView, 80); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMax(false); });
+  new ResizeObserver(() => setView(view.z, view.x, view.y)).observe(stage);
+
+  /* tap a counter (or a chip in the expanded view) to hide / show that instrument's boxes and labels */
+  function applyFilter() {
+    $$('[data-cls][aria-pressed]').forEach(el => { const off = hiddenCls.has(+el.dataset.cls); el.classList.toggle('off', off); el.setAttribute('aria-pressed', String(!off)); });
+    const n = hiddenCls.size; $('#showAll').hidden = !n;
+    $('#filterTxt').textContent = n ? `${n} hidden on the picture · the counts do not change` : 'Tap an instrument to hide or show its labels';
+    redraw();
+  }
+  $$('[data-cls][aria-pressed]').forEach(el => {
+    const toggle = () => { const c = +el.dataset.cls; hiddenCls.has(c) ? hiddenCls.delete(c) : hiddenCls.add(c); applyFilter(); };
+    el.addEventListener('click', toggle);
+    if (el.tagName !== 'BUTTON') el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+  $('#showAll').onclick = () => { hiddenCls.clear(); applyFilter(); };
 
   let feedId = 0;   // changes whenever the source changes, so late results from the old source are dropped
   function stopFeed() {
-    running = false; drawT++; feedId++; $('#flipBtn').hidden = true;
+    resetView(); running = false; drawT++; feedId++; $('#flipBtn').hidden = true;
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
     feed.pause(); feed.removeAttribute('src'); feed.srcObject = null; feed.hidden = true; shot.hidden = false; $('#playBtn').hidden = true;
   }
@@ -685,7 +795,7 @@ footer .logo svg{width:26px;height:30px}footer .logo b{color:var(--blue2);font-w
   $('#fileImg').onchange = e => { const f = e.target.files[0]; if (f) runImage(f); e.target.value = ''; };
   $('#fileVid').onchange = e => { const f = e.target.files[0]; if (f) runVideo(f); e.target.value = ''; };
   $('#playBtn').onclick = () => feed.paused ? feed.play().catch(() => {}) : feed.pause();
-  $('#fsBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.();
+  $('#fsBtn').onclick = () => setMax(!isMax());
   $('#conf').oninput = e => $('#confV').textContent = (+e.target.value).toFixed(2);
   $('#conf').onchange = () => { if (mode === 'image' && lastFile) runImage(lastFile); };
   const demo = $('#demo');
