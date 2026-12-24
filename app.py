@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SurgiGard - local website: upload a tray photo / video or use a camera -> the model counts the surgical tools.
+"""SurgiGuard - local website: upload a tray photo / video or use a camera -> the model counts the surgical tools.
 Run:  python app.py   then open  http://127.0.0.1:5000
 Model: BEST_MODEL.onnx (YOLOv8s @960, chosen on valid); conf / NMS IoU / imgsz read from BEST_MODEL_info.json.
 """

@@ -1,4 +1,4 @@
-/* SurgiGard - in-browser inference (used by the static GitHub Pages build).
+/* SurgiGuard - in-browser inference (used by the static GitHub Pages build).
  * Mirrors app.py /count: long side -> 1280, letterbox to IMGSZ (grey 114), YOLOv8 decode,
  * per-class NMS, boxes sorted left -> right. Returns the same JSON shape as /count.
  * Backend: WebGPU when the device has one, otherwise WASM in a background worker (page stays responsive).
